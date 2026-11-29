@@ -28,7 +28,7 @@ const paths = {
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
 };
 export const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.wallet}</svg>`;
-const sections = [['overview','Visão geral','overview'],['central','Central financeira','wallet'],['transactions','Transações','transactions'],['income','Receitas','up'],['expense','Despesas','down'],['categories','Categorias','categories'],['reports','Relatórios','reports'],['settings','Configurações','settings']];
+const sections = [['overview','Início','overview'],['central','Contas','wallet'],['transactions','Lançamentos','transactions'],['income','Receitas','up'],['expense','Despesas','down'],['categories','Categorias','categories'],['reports','Análises','reports'],['settings','Configurações','settings']];
 let profile, workspace;
 let api, section = 'overview', historyContext = '', lastState, renderedPoints;
 const history = createHistoryLoader(async (month, shared, scope) => {
@@ -45,20 +45,20 @@ function updatePanels() {
   workspace?.navigate(section);
   $('dashboard-view').dataset.section = section;
   const overview = section === 'overview', listing = ['transactions','income','expense'].includes(section);
-  $('history-panel').hidden = !overview && section !== 'reports';
+  $('history-panel').hidden = section !== 'reports';
   $('transactions-panel').hidden = !overview && !listing;
-  $('category-panel').hidden = !overview && !['categories','reports'].includes(section);
+  $('category-panel').hidden = !['categories','reports'].includes(section);
   $('filter-type').parentElement.hidden = ['income','expense'].includes(section);
   $('settings-panel').hidden = section !== 'settings';
   $('central-panel').hidden = section !== 'central';
   document.querySelector('.cards').hidden = section === 'settings' || section === 'central';
   document.querySelector('.summary-heading').hidden = section === 'settings' || section === 'central';
   $('quick-actions').hidden = !overview && section !== 'settings';
-  $('transactions-title').textContent = overview ? 'Últimos lançamentos' : sections.find(s => s[0] === section)?.[1] || 'Transações';
+  $('transactions-title').textContent = overview ? 'Últimos lançamentos' : sections.find(s => s[0] === section)?.[1] || 'Lançamentos';
   $('view-all').hidden = !overview;
   document.querySelectorAll('[data-section]').forEach(node => {
     if (node.tagName !== 'BUTTON') return;
-    const active = node.dataset.section === section || node.dataset.section === 'more' && !['overview','transactions'].includes(section);
+    const active = node.dataset.section === section || node.dataset.section === 'more' && !['overview','transactions','central','reports'].includes(section);
     if (active) node.setAttribute('aria-current','page'); else node.removeAttribute('aria-current');
   });
 }
@@ -122,9 +122,8 @@ window.FinanceUI = {
       if (renderedPoints && $('history-chart').clientWidth) $('history-chart').innerHTML=historyMarkup(renderedPoints,$('history-chart').clientWidth).svg;
     }).observe($('history-chart'));
     sections.forEach(([id,text,symbol]) => { $('desktop-nav').append(navButton(id,text,symbol)); $('more-nav').append(navButton(id,text,symbol)); });
-    $('mobile-nav').append(navButton('overview','Visão geral','overview'),navButton('transactions','Transações','transactions'));
-    const add = navButton('add','Adicionar','plus', () => api.add('despesa')); add.classList.add('add-action');
-    $('mobile-nav').append(add,navButton('more','Mais','more', () => $('more-dialog').showModal()));
+    $('mobile-nav').append(navButton('overview','Início','overview'),navButton('transactions','Lançamentos','transactions'));
+    $('mobile-nav').append(navButton('central','Contas','wallet'), navButton('reports','Análises','reports'),navButton('more','Mais','more', () => $('more-dialog').showModal()));
     $('close-more').addEventListener('click', () => $('more-dialog').close());
     const all = document.createElement('button'); all.id='view-all'; all.type='button'; all.className='text-button'; all.textContent='Ver todos'; all.addEventListener('click', () => navigate('transactions'));
     $('transactions-panel').querySelector('.panel-heading').append(all);
